@@ -1,0 +1,10 @@
+[
+{"capability":"code","source":"zip","outcome":"migrate","status":"done","next_action":"verify build"},
+{"capability":"schema","source":"supabase/migrations + manual-migrations (188 files, ~400KB SQL)","outcome":"migrate","status":"pending","next_action":"apply in timestamp order in batches"},
+{"capability":"records","source":"old Supabase","outcome":"migrate","status":"pending","next_action":"request CSV/JSON exports"},
+{"capability":"auth identities","source":"old Supabase auth","outcome":"migrate","status":"pending","next_action":"request user export; first-login verify + new password"},
+{"capability":"storage files","source":"old Supabase storage","outcome":"migrate","status":"pending","next_action":"request file export"},
+{"capability":"public endpoints/webhooks/cron","source":"src/routes/api/public","outcome":"preserve","status":"code copied","next_action":"recreate schedules, update Resend/Calendly webhook URLs at cutover"},
+{"capability":"secrets","source":"Resend, Stripe, ElevenLabs, Cloudflare, etc.","outcome":"preserve","status":"pending","next_action":"request via secure form before verification"},
+{"capability":"external servers","source":"bot-runner, landing-server, ident-mirror, webid-sim","outcome":"preserve","status":"copied","next_action":"point to new backend at cutover"}
+]

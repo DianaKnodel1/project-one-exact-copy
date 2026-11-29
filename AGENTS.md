@@ -7,24 +7,32 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
-
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Saved section templates and section-based pages are selected, previewed, recolored, and saved directly in the classic generator; the Baukasten is never part of that selection flow. Keeps one renderer for section pages.
+- Website-Themes (site-N) declare their palette in meta.json `colors`; the generator pre-fills branding colors on theme selection, and theme CSS keeps element base rules inside :where() so component classes (buttons, headings) always win. Why: otherwise every theme looked like the tenant default color and base rules hid button text.
+- Application-duration hints are injected by the shared theme registry after the CTA group and inherit the surrounding theme typography and color. Why: helper text must not become a third button or split the action row in previews or live pages.
+- Kontakt-Markierung (green/blue) lives only on applications.contact_marker; employees and chat resolve it via profiles.application_id / applications.user_id through src/hooks/use-contact-markers.ts. Why: one source of truth so a marker follows the person from applicant to employee to chat.
+- Chat-Status „Antwort offen“ wird nur aus dem Nachrichtenverlauf berechnet (letzte echte Admin-Antwort vs. Mitarbeiter-Nachrichten), nie aus dem Lesestatus; SQL list_chat_conversations und src/lib/chat-open-status.ts müssen identisch bleiben. Why: ein gemeinsamer Admin-Account liest Chats, ohne zu antworten.
+- Backups: the backup server pulls everything (scripts/backup-orchestrator.sh); production servers never get access to it. The archive layout (db/, backend/, frontend/, landing|bot|webid/) is the contract with scripts/restore.sh — change both together. Why: a blocked or compromised server must not be able to delete backups, and restores must find their files.
+- The interview chat maps transport failures to applicant-safe messages and retries the failed action explicitly without adding a second optimistic bubble; provider errors must not be rendered to applicants.
+- Standard contracts are shared raw text templates per employment type, used by admin presets and registration fallbacks; employer identity and signing data are placeholders so tenant data never leaks between companies.
+- The German portal opts out of automatic DOM translation; submission controls isolate dynamic icons from text in stable elements to prevent third-party text replacement from breaking React reconciliation.
+- Lead mailing uses Resend with single-recipient sends and the existing cron limits; leads are claimed atomically via claim_lead_batch before sending, leads without a company live under tenant_id null with lead_pool_settings, and imports dedupe by email across all leads; inbound mail uses the Svix-verified webhook plus admin-only receiving sync, checked inserts and provider-index deduplication. Why: no lead is ever mailed twice and one audit trail stays intact.
+- All portal emails render through src/lib/mail-template.ts (escaped HTML + text fallback, per-tenant signature from lead_mail_settings sig_* with tenant fallbacks); the single admin Postfach threads lead_messages by peer_email and kind (lead/employee/other), and only sends one recipient at a time. Why: one layout and one audit trail for leads, applicants and employees.
+- Interview prompts always append buildTeamNotesBlock + buildInterviewFactsBlock (src/lib/interview-facts.ts) in both the chat route and interview-engine; statutory figures live only there. Why: the model must never answer with stale training data (dates, Minijob limit).
+- Portal layouts share src/components/GlassSidebar.tsx: milky-glass text sidebar on desktop, Radix modal drawer on mobile, light/dark toggle in the header. Why: one navigation model for admin and employee portals with focus trapping and scroll locking.
+- External premium themes live in src/landing-themes/site-N (N ≥ 16), are auto-registered via import.meta.glob in src/lib/landing-themes.ts, declare explicit slot types in meta.json, and must pass src/test/premium-theme-standard.test.ts; the contract is docs/PREMIUM-THEMES.md. Why: Claude-built themes integrate without registry edits while site-1…15 stay untouched.
+- Date-based account cleanup preserves accounts linked to retained chat messages or newer applications and excludes messages from generic user-linked deletion; this keeps retained records attributable and visible.
+- Company websites imported from other Lovable projects are static site-N themes (site-17+) generated from the rendered source pages: their own application form (data-lv-apply, no <form>) posts to the portal applications endpoint, contact blocks (data-lv-contact) post to /api/public/contact stored as lead_messages kind "contact" (shown separately in the Postfach), and original Impressum/Datenschutz are own pages (longtext slots) that the landing server prefers over generated legal pages. Why: each company keeps its own look while all data lands in one portal.
+- Theme assets are embedded as base64 in one generated file per theme under src/lib/theme-assets/, merged by src/lib/theme-assets.generated.ts (scripts/build-theme-assets.mjs). Why: a single combined file exceeds the repository per-file size limit.
+- Landing-server bootstrap (src/lib/landing-bootstrap-script.ts) and scripts/harden-landing-server.sh must support both the Debian family (apt) and the RHEL family (dnf: AlmaLinux/Rocky), detected at runtime, and install Node themselves. Why: rented VPS often come with AlmaLinux and cannot always be reinstalled.
+- Postfach attachments are stored in the private `mail-attachments` bucket, referenced from `lead_messages.attachments` (jsonb) and only served to admins via short-lived signed URLs; inbound attachment fetch failures never block storing the mail. Why: contracts are private and a provider hiccup must not lose the message.
+- Admin chat list order lives only in src/lib/chat-sort.ts (escalated → open reply → last seen → never seen/blocked). Why: one rule for initial load and activity refresh.
+- Landing-Failover: saving a landing whose server is dead (offline or no heartbeat for 10 min) moves it to the least-full live server via src/lib/landing-server-health.ts; DNS follows the new server. Why: one rule for alive-checks.
+- Caller role: green contact_marker on applications = assigned to callers; DB functions caller_can_see_user/application/mail (manual-migrations 20261122*) gate RLS for applications, profiles, chat, lead_messages and call_* tables, and AdminLayout limits callers to CALLER_PATHS. Why: one assignment source and access enforced in the database, not only in the UI.
+- Call list rules (statuses, next appointment, today filter) live only in src/lib/call-list.ts; phone appointments use call_appointments, separate from task bookings. Why: callers must never see task bookings.
+- Fresh empty instances use scripts/setup-all-in-one.sh (backend + portal + WebID on one host, nginx terminates TLS for all three, Caddy disabled) plus a pull-only backup server; secrets are generated per instance and only schema migrations are applied. Why: a new instance must never inherit keys or data from an existing one.
+- Public interview routes (/api/public/interview-chat, interview-voice) require the application's magic_token as `k` next to applicationId, and application-lookup only mails the link, never returns it. Why: an application id or email alone must never grant access to an applicant's interview.
+- Lead mailing only sends when the portal-server crontab calls /api/public/lead-mailing-cron; deploy.sh installs it via scripts/setup-lead-cron.sh when missing. Why: without the schedule nothing is ever sent.
+- Server-function bearer middleware refreshes the session only shortly before token expiry and never signs the user out itself; the Supabase client handles invalid refresh tokens. Why: forced refreshes on every call rotated refresh tokens and logged admins out every few minutes.
