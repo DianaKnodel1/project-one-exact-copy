@@ -36,3 +36,7 @@
 - Public interview routes (/api/public/interview-chat, interview-voice) require the application's magic_token as `k` next to applicationId, and application-lookup only mails the link, never returns it. Why: an application id or email alone must never grant access to an applicant's interview.
 - Lead mailing only sends when the portal-server crontab calls /api/public/lead-mailing-cron; deploy.sh installs it via scripts/setup-lead-cron.sh when missing. Why: without the schedule nothing is ever sent.
 - Server-function bearer middleware refreshes the session only shortly before token expiry and never signs the user out itself; the Supabase client handles invalid refresh tokens. Why: forced refreshes on every call rotated refresh tokens and logged admins out every few minutes.
+
+## Instance 2 (this project)
+- Fresh second instance: never import data, users or keys from instance 1. Why: user wants a clean, independent instance.
+- Schema was applied from supabase/migrations + manual-migrations (cron schedules, vault placeholders and bucket inserts stripped). Why: cron/secrets/buckets must be set up per instance.

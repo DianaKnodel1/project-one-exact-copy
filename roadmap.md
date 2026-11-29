@@ -1,7 +1,7 @@
-# Übernahme
+# 2. Instanz (frisch, ohne Altdaten)
 - [x] Code übernommen
-- [ ] Datenbankstruktur einspielen (188 Migrationen, in Reihenfolge, in Etappen)
-- [ ] Schlüssel für Resend, Stripe, ElevenLabs usw. sicher hinterlegen
-- [ ] Zeitgesteuerte Aufgaben neu einrichten
-- [ ] Bestehende Daten + Benutzer importieren (wartet auf Export)
-- [ ] Webhooks und externe Server auf neue Adresse umstellen
+- [x] Datenbankstruktur eingespielt (ohne alte Daten)
+- [ ] 5 öffentliche Dateiordner (Bilder/Logos) – von Arbeitsbereich-Regel blockiert
+- [ ] Schlüssel für Resend, Stripe, ElevenLabs usw. hinterlegen
+- [ ] Zeitgesteuerte Aufgaben für die neue Instanz einrichten
+- [ ] Ersten Admin-Zugang anlegen

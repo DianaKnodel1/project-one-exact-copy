@@ -1,5 +1,48 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795979119173,
+      "tag": "0000_init_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795979139651,
+      "tag": "0001_instance_schema_00",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795979145263,
+      "tag": "0002_apply_schema_part1",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795979392984,
+      "tag": "0003_add_role_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795979404501,
+      "tag": "0004_instance_schema_01",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795979475589,
+      "tag": "0005_apply_schema_rest",
+      "breakpoints": true
+    }
+  ]
 }
