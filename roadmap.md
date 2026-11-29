@@ -7,8 +7,10 @@
 - [ ] Ersten Admin-Zugang anlegen
 
 ## Server-Aufbau (Reihenfolge)
-1. [ ] Backend-Server: frisch einrichten, nur Schema übernehmen – wartet auf neue IP und Betriebssystem
-2. [ ] Frontend-Server: Portal einrichten und mit dem neuen Backend verbinden – wartet auf Backend und neue Server-/Domain-Angaben
-3. [ ] Backup-Server: Pull-Sicherung beider Server, Test-Sicherung + Wiederherstellung prüfen – wartet auf Backend/Frontend und neue Backup-IP
-4. [ ] Platzierung der Zusatzdienste (Bot-Runner, Landing, Ident-Mirror, WebID-SIM) klären – keine weiteren Server voraussetzen
+1. [ ] Server 2 – Backend: frisch einrichten, nur Schema übernehmen – wartet auf IP-Adresse und Betriebssystem
+2. [ ] Server 1 – Frontend: Portal einrichten und mit dem neuen Backend verbinden – wartet auf Backend sowie Server-/Domain-Angaben
+3. [ ] Server 4 – Landing Page: Landing-Server einrichten und mit dem neuen Backend verbinden – wartet auf IP-Adresse und Domain
+4. [ ] Server 3 – Backup: Pull-Sicherung von Backend, Frontend und Landing Page; Test-Sicherung und Wiederherstellung prüfen – wartet auf alle Produktionsserver und Backup-IP
 5. [ ] Schlüssel, zeitgesteuerte Aufgaben und Webhook-URLs auf die neue Instanz umstellen
+
+WebID, Bot-Runner und Ident-Mirror werden vorerst nicht eingerichtet.
