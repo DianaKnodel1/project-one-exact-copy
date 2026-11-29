@@ -7,7 +7,8 @@
 - [ ] Ersten Admin-Zugang anlegen
 
 ## Server-Aufbau (Reihenfolge)
-1. [ ] Hauptserver: Backend + Portal + WebID in einem Durchlauf (`scripts/setup-all-in-one.sh`)
-2. [ ] Backup-Server: einrichten, Test-Sicherung + Wiederherstellung prüfen
-3. [ ] Sonder-Server: Bot-Runner, Landing-Server, Ident-Mirror, WebID-SIM
-4. [ ] Schlüssel, zeitgesteuerte Aufgaben und Webhook-URLs auf die neue Instanz umstellen
+1. [ ] Backend-Server: frisch einrichten, nur Schema übernehmen – wartet auf neue IP und Betriebssystem
+2. [ ] Frontend-Server: Portal einrichten und mit dem neuen Backend verbinden – wartet auf Backend und neue Server-/Domain-Angaben
+3. [ ] Backup-Server: Pull-Sicherung beider Server, Test-Sicherung + Wiederherstellung prüfen – wartet auf Backend/Frontend und neue Backup-IP
+4. [ ] Platzierung der Zusatzdienste (Bot-Runner, Landing, Ident-Mirror, WebID-SIM) klären – keine weiteren Server voraussetzen
+5. [ ] Schlüssel, zeitgesteuerte Aufgaben und Webhook-URLs auf die neue Instanz umstellen

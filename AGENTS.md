@@ -38,5 +38,6 @@
 - Server-function bearer middleware refreshes the session only shortly before token expiry and never signs the user out itself; the Supabase client handles invalid refresh tokens. Why: forced refreshes on every call rotated refresh tokens and logged admins out every few minutes.
 
 ## Instance 2 (this project)
+- Deploy this instance on three separate existing hosts: backend, frontend, and pull-only backup; do not use setup-all-in-one.sh for this instance. Why: the user explicitly corrected the deployment topology; provision backend before frontend, then configure backups for both.
 - Fresh second instance: never import data, users or keys from instance 1. Why: user wants a clean, independent instance.
 - Schema was applied from supabase/migrations + manual-migrations (cron schedules, vault placeholders and bucket inserts stripped). Why: cron/secrets/buckets must be set up per instance.
