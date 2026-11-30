@@ -246,7 +246,7 @@ elif command -v firewall-cmd >/dev/null; then
 fi
 
 # ------------------------------------------------------------- abschluss ----
-code="$(curl -sk -o /dev/null -w '%{http_code}' "https://$PORTAL_DOMAIN/login" || echo 000)"
+code="$(curl -sk -A "Mozilla/5.0 (portal-setup-check)" -o /dev/null -w '%{http_code}' "https://$PORTAL_DOMAIN/login" || echo 000)"
 if [ "$code" = "200" ]; then
   ok "Portal erreichbar: https://$PORTAL_DOMAIN"
 else
