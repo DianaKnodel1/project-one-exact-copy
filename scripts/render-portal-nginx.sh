@@ -106,9 +106,8 @@ tmp="$(mktemp)"
   done
   # Fallback fuer unbekannte Adressen: nimmt das Zertifikat der ersten Domain.
   echo "server {"
-  echo "    $HTTP2_LINE"
-  echo "    listen [::]:443 ssl;"
-  echo "    default_server;"
+  echo "    ${HTTP2_LINE/ssl/ssl default_server}"
+  echo "    listen [::]:443 ssl default_server;"
   echo "    server_name _;"
   echo "    ssl_certificate /etc/letsencrypt/live/$FIRST/fullchain.pem;"
   echo "    ssl_certificate_key /etc/letsencrypt/live/$FIRST/privkey.pem;"

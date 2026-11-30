@@ -69,15 +69,23 @@ else
 fi
 ok "Systempakete bereit"
 
-if ! command -v bun >/dev/null; then
-  log "2/7  Laufzeit fuer das Portal installieren"
-  curl -fsSL https://bun.sh/install | bash >/dev/null 2>&1 || true
-  if [ -x "$HOME/.bun/bin/bun" ]; then
-    ln -sf "$HOME/.bun/bin/bun" /usr/local/bin/bun
+log "2/7  Node.js fuer das Portal installieren (ohne Bun)"
+if ! command -v node >/dev/null || ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 12) ? 0 : 1)' 2>/dev/null; then
+  node_setup="$(mktemp)"
+  if command -v apt-get >/dev/null; then
+    curl -fsSL https://deb.nodesource.com/setup_22.x -o "$node_setup"
+    bash "$node_setup"
+    apt-get install -y nodejs
+  else
+    curl -fsSL https://rpm.nodesource.com/setup_22.x -o "$node_setup"
+    bash "$node_setup"
+    dnf install -y nodejs
   fi
+  rm -f "$node_setup"
 fi
-command -v bun >/dev/null || { echo "bun konnte nicht installiert werden." >&2; exit 1; }
-ok "bun $(bun --version) bereit"
+node_version="$(node --version)" || { echo "Node.js startet auf diesem Prozessor nicht." >&2; exit 1; }
+npm --version >/dev/null
+ok "Node.js $node_version bereit"
 
 # ------------------------------------------------------- backend-schluessel --
 log "3/7  Schluessel des Backends einlesen"
@@ -110,13 +118,13 @@ ok "Konfiguration liegt in $ENV_FILE"
 # -------------------------------------------------------------- portal-bau ---
 log "5/7  Portal bauen (dauert ein paar Minuten)"
 cd "$REPO_DIR"
-bun install
+npm install --legacy-peer-deps --no-package-lock
 set -a
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 set +a
 export NODE_OPTIONS="--max-old-space-size=4096"
-if ! bun run build; then
+if ! npm run build; then
   echo "Der Bau ist fehlgeschlagen. Bitte die letzten Zeilen oben prüfen." >&2
   exit 1
 fi
@@ -146,7 +154,7 @@ WorkingDirectory=$REPO_DIR
 EnvironmentFile=$ENV_FILE
 Environment=PORT=$APP_PORT
 Environment=HOST=127.0.0.1
-ExecStart=$(command -v bun) scripts/serve.mjs
+ExecStart=$(command -v node) scripts/serve.mjs
 Restart=always
 RestartSec=5
 User=root
@@ -155,7 +163,8 @@ User=root
 WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
-systemctl enable --now "$SERVICE"
+systemctl enable "$SERVICE"
+systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" || {
   echo "Der Portal-Dienst laeuft nicht. Ausgabe:" >&2
@@ -178,6 +187,29 @@ if ! grep -qxF "$PORTAL_DOMAIN" "$DOMAINS_FILE"; then
 fi
 # Wildcard-Eintrag der alten Instanz niemals mit verwenden.
 sed -i '/^[[:space:]]*\*/d' "$DOMAINS_FILE" || true
+
+# HTTP muss die ACME-Dateien bereits vor dem ersten Zertifikat ausliefern.
+# Andere Dienste niemals automatisch stoppen: belegte Ports erst untersuchen.
+if ! systemctl is-active --quiet nginx && ss -ltnH '( sport = :80 or sport = :443 )' | grep -q .; then
+  echo "Port 80 oder 443 ist bereits durch einen anderen Dienst belegt. Bitte pruefen:" >&2
+  ss -ltnp '( sport = :80 or sport = :443 )' >&2
+  exit 1
+fi
+rm -f /etc/nginx/sites-enabled/default
+if [ ! -f /etc/nginx/conf.d/portal.conf ]; then
+  cat > /etc/nginx/conf.d/portal.conf <<EOF
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    location /.well-known/acme-challenge/ { root $ACME_ROOT; }
+    location / { proxy_pass http://127.0.0.1:$APP_PORT; }
+}
+EOF
+fi
+nginx -t
+systemctl enable --now nginx
+systemctl reload nginx
 
 if [ -f "/etc/letsencrypt/live/$PORTAL_DOMAIN/fullchain.pem" ]; then
   ok "Zertifikat fuer $PORTAL_DOMAIN ist bereits da"

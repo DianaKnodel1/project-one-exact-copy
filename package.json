@@ -10,7 +10,7 @@
     "prebuild:dev": "node scripts/ensure-auth-middleware.mjs && node scripts/ensure-server-imports.mjs && node scripts/build-theme-assets.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
-    "start": "PORT=${PORT:-3000} HOST=${HOST:-127.0.0.1} bun scripts/serve.mjs",
+    "start": "PORT=${PORT:-3000} HOST=${HOST:-127.0.0.1} node scripts/serve.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 // Self-hosted HTTP-Server für TanStack Start.
 // 1. Serviert statische Dateien aus dist/client (Assets, Favicons, etc.)
 // 2. Fällt für alles andere auf den gebauten Worker-Handler
@@ -39,7 +39,7 @@ const build = buildCandidates.find(
 
 if (!build) {
   console.error(
-    "[serve] Kein gebautes Portal gefunden. Bitte erst `bun run build` ausführen. Erwartet .output/server/index.mjs + .output/public oder dist/server/server.js + dist/client.",
+    "[serve] Kein gebautes Portal gefunden. Bitte erst `npm run build` ausführen. Erwartet .output/server/index.mjs + .output/public oder dist/server/server.js + dist/client.",
   );
   process.exit(1);
 }

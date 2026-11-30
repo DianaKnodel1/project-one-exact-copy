@@ -38,6 +38,7 @@
 - Server-function bearer middleware refreshes the session only shortly before token expiry and never signs the user out itself; the Supabase client handles invalid refresh tokens. Why: forced refreshes on every call rotated refresh tokens and logged admins out every few minutes.
 
 ## Instance 2 (this project)
+- Frontend provisioning builds with npm and runs the HTTP adapter with Node.js 22.12+; check runtime execution before proceeding and never stop an unknown port owner. Why: rented VM CPUs may lack Bun's SSE4.2 requirement and ports may already serve another application.
 - Deploy this instance on four existing hosts: server 1 frontend, server 2 backend, server 3 pull-only backup, server 4 landing page; do not use setup-all-in-one.sh. Provision backend first, then frontend and landing page, and configure backups for all production hosts. Why: the user explicitly assigned these four servers.
 - Fresh second instance: never import data, users or keys from instance 1. Why: user wants a clean, independent instance.
 - Schema was applied from supabase/migrations + manual-migrations (cron schedules, vault placeholders and bucket inserts stripped). Why: cron/secrets/buckets must be set up per instance.
