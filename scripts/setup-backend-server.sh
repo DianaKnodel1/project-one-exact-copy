@@ -227,7 +227,7 @@ done
 
 # Alle automatischen Aufgaben der frischen Instanz ausgeschaltet lassen.
 # Sie werden erst mit den neuen Domains und neuen Zugangsschluesseln eingerichtet.
-docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL' >/dev/null
+docker exec -i supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL' >/dev/null
 DO $$
 DECLARE
   job_record record;
@@ -257,17 +257,17 @@ VALUES
 ON CONFLICT (id) DO UPDATE SET public = EXCLUDED.public;
 SQL
 
-docker exec supabase-db psql -U postgres -d postgres \
+docker exec supabase-db psql -U supabase_admin -d postgres \
   -c "NOTIFY pgrst, 'reload schema';" >/dev/null
 docker restart supabase-rest supabase-edge-functions >/dev/null 2>&1 || true
 
-TABLES="$(docker exec supabase-db psql -U postgres -d postgres -tAc \
+TABLES="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
   "SELECT count(*) FROM pg_tables WHERE schemaname = 'public';" | tr -d '[:space:]')"
-USERS="$(docker exec supabase-db psql -U postgres -d postgres -tAc \
+USERS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
   'SELECT count(*) FROM auth.users;' | tr -d '[:space:]')"
-APPLICATIONS="$(docker exec supabase-db psql -U postgres -d postgres -tAc \
+APPLICATIONS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
   'SELECT count(*) FROM public.applications;' | tr -d '[:space:]')"
-CRON_JOBS="$(docker exec supabase-db psql -U postgres -d postgres -tAc \
+CRON_JOBS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
   "SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN (SELECT count(*) FROM cron.job) ELSE 0 END;" | tr -d '[:space:]')"
 [ "$TABLES" -ge 79 ] || { echo "Nur $TABLES Tabellen gefunden, mindestens 79 erwartet." >&2; exit 1; }
 [ "$USERS" = "0" ] || { echo "Die frische Instanz enthaelt unerwartet $USERS Benutzer." >&2; exit 1; }
