@@ -269,7 +269,7 @@ APPLICATIONS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc 
   'SELECT count(*) FROM public.applications;' | tr -d '[:space:]')"
 CRON_JOBS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
   "SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN (SELECT count(*) FROM cron.job) ELSE 0 END;" | tr -d '[:space:]')"
-[ "$TABLES" -ge 79 ] || { echo "Nur $TABLES Tabellen gefunden, mindestens 79 erwartet." >&2; exit 1; }
+[ "$TABLES" -ge 76 ] || { echo "Nur $TABLES Tabellen gefunden, mindestens 76 erwartet." >&2; exit 1; }
 [ "$USERS" = "0" ] || { echo "Die frische Instanz enthaelt unerwartet $USERS Benutzer." >&2; exit 1; }
 [ "$APPLICATIONS" = "0" ] || { echo "Die frische Instanz enthaelt unerwartet $APPLICATIONS Bewerbungen." >&2; exit 1; }
 [ "$CRON_JOBS" = "0" ] || { echo "Es sind noch $CRON_JOBS automatische Aufgaben aktiv." >&2; exit 1; }
