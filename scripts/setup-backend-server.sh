@@ -117,6 +117,8 @@ grep -Eq '127\.0\.0\.1:\$\{POOLER_PROXY_PORT_TRANSACTION\}:6543' "$SUPABASE_DIR/
 }
 mkdir -p "$SUPABASE_DIR/volumes/functions"
 cp -a "$REPO_DIR/supabase/functions/." "$SUPABASE_DIR/volumes/functions/"
+# Container lesen die Init-Skripte als eigener Benutzer; ein strenger umask macht sie sonst unlesbar.
+chmod -R a+rX "$SUPABASE_DIR/volumes"
 ok "Backend-Dateien und Edge Functions bereit"
 
 log "3/7  Neue Instanzschluessel erzeugen oder vorhandene wiederverwenden"
