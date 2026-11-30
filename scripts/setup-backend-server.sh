@@ -276,6 +276,8 @@ CRON_JOBS="$(docker exec supabase-db psql -U supabase_admin -d postgres -tAc \
 ok "$TABLES Tabellen, 0 Benutzer, 0 Bewerbungen, 0 automatische Aufgaben"
 
 log "6/7  nginx, HTTPS und Firewall"
+# Lange Domainnamen brauchen mehr Platz als die nginx-Voreinstellung (32).
+printf 'server_names_hash_bucket_size 128;\n' > /etc/nginx/conf.d/00-server-names-hash.conf
 cat > /etc/nginx/conf.d/backend-instance-2.conf <<EOF
 server {
   listen 80;
